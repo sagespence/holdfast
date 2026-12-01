@@ -45,7 +45,7 @@ npm run build      # static site in dist/
 
 ## Tests
 
-59 tests across the maths, the reducer and the rendered screens. The replay tests check that the port reproduces the figures the original static prototype printed for the same 96 trades (total +34.8R, worst drawdown -16.7R, 57 losses, 2 gap-through losses). A content test fails the build if the source ever names a cryptocurrency, and it carries a planted case that proves it can fail.
+64 tests across the maths, the reducer and the rendered screens. The replay tests check that the port reproduces the figures the original static prototype printed for the same 96 trades (total +34.8R, worst drawdown -16.7R, 57 losses, 2 gap-through losses). A content test fails the build if the source ever names a cryptocurrency, and it carries a planted case that proves it can fail.
 
 ## License
 

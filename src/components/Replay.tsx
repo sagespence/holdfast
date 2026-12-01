@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { MARKETS } from '../lib/data';
-import { curvePaths, replay, tradeR } from '../lib/backtest';
+import { curvePaths, drawdownAt, nearestIndex, pointAt, replay, tradeR } from '../lib/backtest';
 import { price, rFmt } from '../lib/format';
 import { TRADES } from '../lib/trades';
 
@@ -27,10 +27,13 @@ export function Replay() {
   const [year, setYear] = useState('all');
   const [cap, setCap] = useState('none');
   const [showAll, setShowAll] = useState(false);
+  const [hover, setHover] = useState<number | null>(null);
   const capN = cap === 'none' ? null : Number(cap);
 
   const stats = useMemo(() => replay(TRADES, { markets, year, cap: capN }), [markets, year, capN]);
   const paths = useMemo(() => curvePaths(stats.curve, W, H, 10), [stats.curve]);
+
+  const hp = hover !== null && hover < stats.n ? pointAt(stats.curve, hover, W, H, 10) : null;
 
   const toggle = (m: string) =>
     setMarkets((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : ALL_MARKETS.filter((x) => x === m || cur.includes(x))));
@@ -76,8 +79,11 @@ export function Replay() {
                   </option>
                 ))}
               </select>
-              <p className="note tight">A target caps every winner at that R. Entry and filter changes would need the price history between fills, which this set does not carry, so they are not offered.</p>
             </div>
+          </div>
+          <div className="pf">
+            A target caps every winner at that R. Entry and filter changes would need the price history between fills,
+            which this set does not carry, so they are not offered.
           </div>
         </section>
 
@@ -104,8 +110,15 @@ export function Replay() {
                 <span className="phr">shaded area = drawdown</span>
               </div>
               <div className="pb">
+                <div className="chartwrap">
                 <svg
                   className="chart"
+                  onMouseMove={(e) => {
+                    const box = e.currentTarget.getBoundingClientRect();
+                    const x = ((e.clientX - box.left) / box.width) * W;
+                    setHover(nearestIndex(x, stats.n, W, 10));
+                  }}
+                  onMouseLeave={() => setHover(null)}
                   viewBox={`0 0 ${W} ${H}`}
                   role="img"
                   aria-label={`Running total over ${stats.n} trades, ending at ${rFmt(stats.total)}, worst drawdown ${stats.maxDrawdown.toFixed(1)}R.`}
@@ -114,7 +127,22 @@ export function Replay() {
                   <path className="dd" d={paths.drawdown} />
                   <line className="zr" x1={10} y1={paths.zeroY} x2={W - 10} y2={paths.zeroY} />
                   <path className="ln" d={paths.line} />
+                  <text className="zl" x={W - 12} y={paths.zeroY - 4} textAnchor="end">0R</text>
+                  {hp && <line className="hl" x1={hp.x} y1={10} x2={hp.x} y2={H - 10} />}
+                  {hp && <circle className="hd" cx={hp.x} cy={hp.y} r={4} />}
                 </svg>
+                {hp && hover !== null && (
+                  <div
+                    className="readout"
+                    data-testid="readout"
+                    style={{ left: `${Math.min(84, Math.max(16, (hp.x / W) * 100))}%` }}
+                  >
+                    <b>Trade {hover + 1}</b> · {stats.trades[hover].m} {stats.trades[hover].d}
+                    <br />
+                    Running total {rFmt(stats.curve[hover])} · drawdown {drawdownAt(stats.curve, hover).toFixed(1)}R
+                  </div>
+                )}
+                </div>
               </div>
               <div className="pf" data-testid="gaps">
                 <b>{stats.gaps}</b> of these {stats.n} lost more than the stop because price gapped through it. Those losses are

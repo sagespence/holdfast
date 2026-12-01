@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curvePaths, replay, tradeR } from './backtest';
+import { curvePaths, drawdownAt, nearestIndex, pointAt, replay, tradeR } from './backtest';
 import { TRADES } from './trades';
 
 const ALL = ['ES', 'NQ', 'CL', 'GC', 'ZB', '6E'];
@@ -67,5 +67,29 @@ describe('curvePaths', () => {
     const p = curvePaths([1, -1, 2], 100, 50, 10);
     expect(p.zeroY).toBeGreaterThan(10);
     expect(p.zeroY).toBeLessThan(40);
+  });
+});
+
+describe('chart hover helpers', () => {
+  it('maps chart x to the nearest trade and clamps at the edges', () => {
+    expect(nearestIndex(10, 96, 900, 10)).toBe(0);
+    expect(nearestIndex(890, 96, 900, 10)).toBe(95);
+    expect(nearestIndex(-50, 96, 900, 10)).toBe(0);
+    expect(nearestIndex(5000, 96, 900, 10)).toBe(95);
+    expect(nearestIndex(450, 0, 900, 10)).toBeNull();
+  });
+
+  it('places a point on the same scale as the drawn line', () => {
+    const pts = [1, -1, 2];
+    const p = pointAt(pts, 2, 100, 50, 10);
+    expect(curvePaths(pts, 100, 50, 10).line.endsWith(`${p.x.toFixed(1)},${p.y.toFixed(1)}`)).toBe(true);
+  });
+
+  it('reads the drawdown at a point from the running peak', () => {
+    const pts = [1, 3, 2, 0.5, 4];
+    expect(drawdownAt(pts, 1)).toBe(0);
+    expect(drawdownAt(pts, 3)).toBe(-2.5);
+    expect(drawdownAt(pts, 4)).toBe(0);
+    expect(drawdownAt([-1, -2], 1)).toBe(-2);
   });
 });

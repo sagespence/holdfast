@@ -15,7 +15,7 @@ interface Props {
   dispatch: Dispatch<SimAction>;
 }
 
-export function Operations({ sim, dispatch }: Props) {
+export function Operations({ sim }: Props) {
   const t = totals(sim.positions);
   const live = RULES.filter((r) => r.state === 'live').length;
   const paused = RULES.filter((r) => r.state === 'paused').length;
@@ -39,15 +39,7 @@ export function Operations({ sim, dispatch }: Props) {
         <section className="panel c7" aria-labelledby="pos-h">
           <div className="ph">
             <h2 id="pos-h">Open positions</h2>
-            <span className="phr">
-              <button
-                className="btn sm"
-                type="button"
-                onClick={() => dispatch({ type: 'setRunning', running: !sim.running })}
-              >
-                {sim.running ? 'Pause feed' : 'Resume feed'}
-              </button>
-            </span>
+            <span className="phr">{sim.running ? 'feed running' : 'feed paused'}</span>
           </div>
           <PositionsTable sim={sim} />
           <div className="pf">
@@ -151,8 +143,8 @@ function PositionsTable({ sim }: { sim: SimState }) {
               >
                 <button type="button" className="sortbtn" onClick={() => onSort(c.key)}>
                   {c.label}
-                  <span className="sortmark" aria-hidden="true">
-                    {sort?.key === c.key ? (sort.dir === 1 ? '▲' : '▼') : ''}
+                  <span className={'sortmark' + (sort?.key === c.key ? ' on' : '')} aria-hidden="true">
+                    {sort?.key === c.key ? (sort.dir === 1 ? '↑' : '↓') : '↕'}
                   </span>
                 </button>
               </th>

@@ -23,6 +23,27 @@ describe('shell', () => {
   });
 });
 
+describe('status bar', () => {
+  it('does not repeat risk and P&L above the live KPIs, but shows them on Replay', async () => {
+    const user = userEvent.setup();
+    render(<App autoTick={false} />);
+    const bar = screen.getByRole('banner');
+    expect(within(bar).queryByText('Open risk')).toBeNull();
+    await user.click(screen.getByRole('link', { name: /Replay/ }));
+    expect(await within(bar).findByText('Open risk')).toBeInTheDocument();
+  });
+
+  it('keeps the long disclaimer behind a Details toggle', async () => {
+    const user = userEvent.setup();
+    render(<App autoTick={false} />);
+    const details = screen.getByRole('note').querySelector('details')!;
+    expect(details.open).toBe(false);
+    await user.click(screen.getByText('Details'));
+    expect(details.open).toBe(true);
+    expect(screen.getByRole('note')).toHaveTextContent(/nothing on this page is a recommendation/);
+  });
+});
+
 describe('live operations', () => {
   it('stops new entries from the rail switch and says so everywhere', async () => {
     const user = userEvent.setup();

@@ -4,7 +4,7 @@
  * build fully static, so it runs from any folder or sub-path.
  */
 import { useEffect, useReducer, useState } from 'react';
-import { ACCOUNT } from './lib/data';
+import { ACCOUNT, RULES } from './lib/data';
 import { clock, rFmt, signedUsd, usd } from './lib/format';
 import { totals } from './lib/risk';
 import { initialState, simReducer } from './lib/sim';
@@ -80,13 +80,20 @@ export default function App({ autoTick = true }: AppProps) {
                 Engine <b data-testid="engine-state">{sim.held ? 'holding' : 'running'}</b>
               </span>
             </div>
+            <div className="railsum">
+              <span>Active rules</span>
+              <b>{sim.held ? 0 : RULES.filter((r) => r.state === 'live').length}/{RULES.length}</b>
+            </div>
             <button
               className="kill"
               type="button"
               aria-pressed={sim.held}
               onClick={() => dispatch({ type: 'toggleHold' })}
             >
-              <span className="killtitle">{sim.held ? 'Entries stopped' : 'Stop new entries'}</span>
+              <span className="killtop">
+                <span className="killtitle">{sim.held ? 'Entries stopped' : 'Stop new entries'}</span>
+                <span className="switch" aria-hidden="true"><i /></span>
+              </span>
               <span className="killsub">
                 {sim.held ? 'Stops still working. Nothing was closed.' : 'Stops keep working. Nothing is closed.'}
               </span>
@@ -117,6 +124,8 @@ export default function App({ autoTick = true }: AppProps) {
               <span className="slab">Feed</span>
               <span className="sval" data-testid="feed-state">{sim.running ? 'simulated' : 'paused'}</span>
             </div>
+            {route === 'replay' && (
+            <>
             <div className="sgroup">
               <span className="slab">Open risk</span>
               <span className="sval num">{usd(t.atRisk)}</span>
@@ -129,6 +138,16 @@ export default function App({ autoTick = true }: AppProps) {
               </span>
               <span className="spct">{rFmt(t.r)}</span>
             </div>
+            </>
+            )}
+            {route === 'ops' && <div className="sgroup grow" aria-hidden="true" />}
+            <button
+              className="btn sm feedbtn"
+              type="button"
+              onClick={() => dispatch({ type: 'setRunning', running: !sim.running })}
+            >
+              {sim.running ? 'Pause feed' : 'Resume feed'}
+            </button>
             <div className="sgroup clock">
               <span className="slab">Session</span>
               <span className="sval num" data-testid="clock">{clock(sim.secs)}</span>
@@ -136,9 +155,17 @@ export default function App({ autoTick = true }: AppProps) {
           </header>
 
           <div className="demobar" role="note">
-            <b>Simulated data, not advice.</b> Holdfast, the operator and the account are invented. Prices are
-            generated in your browser from a fixed seed, so every visit replays the same session. No order, broker
-            or real account exists, and nothing on this page is a recommendation to trade.
+            <details>
+              <summary>
+                <b>Simulated data, not advice.</b> Seeded browser feed with an invented account and trades.{' '}
+                <span className="more">Details</span>
+              </summary>
+              <p>
+                Holdfast, the operator and the account are invented. Prices are generated in your browser from a fixed
+                seed, so every visit replays the same session. No order, broker or real account exists, and nothing on
+                this page is a recommendation to trade.
+              </p>
+            </details>
           </div>
 
           <main id="main" className="main">

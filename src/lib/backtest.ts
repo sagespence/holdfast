@@ -109,3 +109,28 @@ export function curvePaths(pts: number[], width: number, height: number, pad: nu
   const bottom = [...under].reverse().map((u) => `${f(u.x)},${f(u.y)}`).join(' L');
   return { line, drawdown: `M${top} L${bottom} Z`, zeroY: Y(0) };
 }
+
+/** Index of the point nearest to chart x (in viewBox units), or null when there are no points. */
+export function nearestIndex(x: number, n: number, width: number, pad: number): number | null {
+  if (n <= 0) return null;
+  if (n === 1) return 0;
+  const i = Math.round(((x - pad) / (width - 2 * pad)) * (n - 1));
+  return Math.min(n - 1, Math.max(0, i));
+}
+
+/** Chart position of point i, on the same scale curvePaths uses. */
+export function pointAt(pts: number[], i: number, width: number, height: number, pad: number): { x: number; y: number } {
+  const lo = Math.min(0, ...pts);
+  const hi = Math.max(0, ...pts);
+  const span = hi - lo || 1;
+  return {
+    x: pad + (width - 2 * pad) * (i / Math.max(pts.length - 1, 1)),
+    y: pad + (height - 2 * pad) * (1 - (pts[i] - lo) / span),
+  };
+}
+
+/** How far point i sits below the highest running total reached so far (0 or negative). */
+export function drawdownAt(pts: number[], i: number): number {
+  const peak = Math.max(0, ...pts.slice(0, i + 1));
+  return pts[i] - peak;
+}
