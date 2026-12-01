@@ -4,6 +4,8 @@
 
 A live operations dashboard on simulated data, built with React and TypeScript (Vite).
 
+**Live demo: [sagespence.github.io/holdfast](https://sagespence.github.io/holdfast/)** (runs in the browser, no sign-in)
+
 **Simulated data, not advice.** Holdfast, the operator and the account are invented. Prices come from a seeded generator running in your browser, so every visit replays the same session. There is no server, no API key, no login and no real order or account anywhere.
 
 ## What it does
