@@ -13,6 +13,9 @@ A live operations dashboard on simulated data, built with React and TypeScript (
 Two screens, both fully interactive:
 
 **Live operations**
+
+![Live operations screen](docs/screenshots/live-operations.png)
+
 - Four open positions update on a simulated feed. Each price moves in whole ticks, and a cell flashes green or red for a moment when it changes.
 - Profit and loss, result in R, and dollars still at risk are recomputed on every move, per position and in total.
 - A "stop new entries" switch in the side rail holds the engine. Open positions and their stops are left alone, and the next entry signal on the tape is blocked instead of logged.
@@ -22,6 +25,9 @@ Two screens, both fully interactive:
 - The feed can be paused and resumed. Visitors whose system asks for reduced motion get it paused from the start.
 
 **Replay**
+
+![Replay screen](docs/screenshots/replay.png)
+
 - Re-runs a recorded set of 96 invented trades by market, year and profit-target cap.
 - Shows win rate, average result per trade, total, worst drawdown and longest stretch below a previous high.
 - Draws the running total with every drawdown shaded, and lists the trades behind it.
